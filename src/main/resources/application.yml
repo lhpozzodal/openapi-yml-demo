@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: openapi-yml-demo
+  datasource:
+    url: jdbc:h2:mem:produtos;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  h2:
+    console:
+      enabled: false
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    url: /openapi.yml
+    disable-swagger-default-url: true
+    try-it-out-enabled: true
+    operations-sorter: method
+  packages-to-exclude: br.com.exemplo.openapiyml.catalogo

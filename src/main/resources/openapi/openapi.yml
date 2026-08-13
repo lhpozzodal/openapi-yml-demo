@@ -1,0 +1,210 @@
+openapi: 3.0.3
+info:
+  title: API de Produtos
+  version: 1.0.0
+  description: |
+    Contrato OpenAPI da API de exemplo (contract-first).
+    Este arquivo é a fonte da verdade da API. O Swagger UI carrega este YAML;
+    o código Java não usa anotações `@Operation`, `@Schema` ou `@Tag`.
+  contact:
+    name: Exemplo OpenAPI YAML
+    url: https://github.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8080
+    description: Ambiente local
+
+tags:
+  - name: Produtos
+    description: Cadastro e consulta de produtos
+
+paths:
+  /api/v1/produtos:
+    get:
+      tags: [Produtos]
+      operationId: listarProdutos
+      summary: Lista todos os produtos
+      responses:
+        "200":
+          description: Lista de produtos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProdutoResponse"
+    post:
+      tags: [Produtos]
+      operationId: criarProduto
+      summary: Cadastra um produto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriarProdutoRequest"
+            examples:
+              notebook:
+                value:
+                  sku: NB-001
+                  nome: Notebook 14"
+                  preco: 3499.90
+      responses:
+        "201":
+          description: Produto criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProdutoResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /api/v1/produtos/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ProdutoId"
+    get:
+      tags: [Produtos]
+      operationId: buscarProduto
+      summary: Busca um produto pelo identificador
+      responses:
+        "200":
+          description: Produto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProdutoResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Produtos]
+      operationId: atualizarProduto
+      summary: Atualiza nome e preço de um produto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AtualizarProdutoRequest"
+      responses:
+        "200":
+          description: Produto atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProdutoResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Produtos]
+      operationId: removerProduto
+      summary: Remove um produto
+      responses:
+        "204":
+          description: Produto removido
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+  parameters:
+    ProdutoId:
+      name: id
+      in: path
+      required: true
+      description: Identificador UUID do produto
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    CriarProdutoRequest:
+      type: object
+      required: [sku, nome, preco]
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: NB-001
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 120
+          example: Notebook 14"
+        preco:
+          type: number
+          format: double
+          minimum: 0
+          example: 3499.90
+
+    AtualizarProdutoRequest:
+      type: object
+      required: [nome, preco]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 120
+        preco:
+          type: number
+          format: double
+          minimum: 0
+
+    ProdutoResponse:
+      type: object
+      required: [id, sku, nome, preco, criadoEm]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sku:
+          type: string
+        nome:
+          type: string
+        preco:
+          type: number
+          format: double
+        criadoEm:
+          type: string
+          format: date-time
+
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Requisição inválida
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
+    Conflict:
+      description: Conflito de regra de negócio (SKU duplicado)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
