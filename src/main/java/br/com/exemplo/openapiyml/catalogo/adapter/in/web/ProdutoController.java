@@ -2,7 +2,6 @@ package br.com.exemplo.openapiyml.catalogo.adapter.in.web;
 
 import br.com.exemplo.openapiyml.catalogo.adapter.in.web.dto.AtualizarProdutoRequest;
 import br.com.exemplo.openapiyml.catalogo.adapter.in.web.dto.CriarProdutoRequest;
-import br.com.exemplo.openapiyml.catalogo.adapter.in.web.dto.ProdutoResponse;
 import br.com.exemplo.openapiyml.catalogo.adapter.in.web.mapper.ProdutoWebMapper;
 import br.com.exemplo.openapiyml.catalogo.domain.port.in.ProdutoUseCase;
 import jakarta.validation.Valid;
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -33,28 +31,28 @@ public class ProdutoController {
     }
 
     @GetMapping
-    public List<ProdutoResponse> listar() {
-        return produtoUseCase.listar().stream().map(mapper::toResponse).toList();
+    public ResponseEntity<?> listar() {
+        return ResponseEntity.ok(produtoUseCase.listar().stream().map(mapper::toResponse).toList());
     }
 
     @GetMapping("/{id}")
-    public ProdutoResponse buscar(@PathVariable UUID id) {
-        return mapper.toResponse(produtoUseCase.buscarPorId(id));
+    public ResponseEntity<?> buscar(@PathVariable UUID id) {
+        return ResponseEntity.ok(mapper.toResponse(produtoUseCase.buscarPorId(id)));
     }
 
     @PostMapping
-    public ResponseEntity<ProdutoResponse> criar(@Valid @RequestBody CriarProdutoRequest request) {
+    public ResponseEntity<?> criar(@Valid @RequestBody CriarProdutoRequest request) {
         var criado = produtoUseCase.criar(request.sku(), request.nome(), request.preco());
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(criado));
     }
 
     @PutMapping("/{id}")
-    public ProdutoResponse atualizar(@PathVariable UUID id, @Valid @RequestBody AtualizarProdutoRequest request) {
-        return mapper.toResponse(produtoUseCase.atualizar(id, request.nome(), request.preco()));
+    public ResponseEntity<?> atualizar(@PathVariable UUID id, @Valid @RequestBody AtualizarProdutoRequest request) {
+        return ResponseEntity.ok(mapper.toResponse(produtoUseCase.atualizar(id, request.nome(), request.preco())));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> remover(@PathVariable UUID id) {
+    public ResponseEntity<?> remover(@PathVariable UUID id) {
         produtoUseCase.remover(id);
         return ResponseEntity.noContent().build();
     }

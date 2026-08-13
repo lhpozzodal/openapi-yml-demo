@@ -3,7 +3,7 @@ package br.com.exemplo.openapiyml.catalogo.adapter.in.web;
 import br.com.exemplo.openapiyml.catalogo.adapter.in.web.dto.AtualizarProdutoRequest;
 import br.com.exemplo.openapiyml.catalogo.adapter.in.web.dto.CriarProdutoRequest;
 import br.com.exemplo.openapiyml.catalogo.adapter.in.web.exception.ApiExceptionHandler;
-import br.com.exemplo.openapiyml.catalogo.adapter.in.web.mapper.ProdutoWebMapper;
+import br.com.exemplo.openapiyml.catalogo.adapter.in.web.mapper.ProdutoWebMapperImpl;
 import br.com.exemplo.openapiyml.catalogo.domain.exception.DuplicateSkuException;
 import br.com.exemplo.openapiyml.catalogo.domain.exception.ResourceNotFoundException;
 import br.com.exemplo.openapiyml.catalogo.domain.model.Produto;
@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -33,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ProdutoController.class)
-@Import({ProdutoWebMapper.class, ApiExceptionHandler.class})
+@Import({ProdutoWebMapperImpl.class, ApiExceptionHandler.class})
 class ProdutoControllerTest {
 
     @Autowired
@@ -151,5 +152,36 @@ class ProdutoControllerTest {
 
         mockMvc.perform(delete("/api/v1/produtos/{id}", id))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deveRetornar400QuandoIdInvalido() throws Exception {
+        mockMvc.perform(get("/api/v1/produtos/{id}", "nao-uuid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Requisição inválida"));
+    }
+
+    @Test
+    void deveRetornar409QuandoIntegridadeViolada() throws Exception {
+        when(produtoUseCase.criar(any(), any(), any()))
+                .thenThrow(new DataIntegrityViolationException(
+                        "constraint", new RuntimeException("Unique index: SKU")));
+
+        mockMvc.perform(post("/api/v1/produtos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new CriarProdutoRequest("NB-001", "Notebook", new BigDecimal("10.00")))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Conflito de regra de negócio"));
+    }
+
+    @Test
+    void deveRetornar500ComCausaOriginal() throws Exception {
+        when(produtoUseCase.listar()).thenThrow(new RuntimeException("falha", new IllegalStateException("causa original")));
+
+        mockMvc.perform(get("/api/v1/produtos"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.title").value("Erro interno"))
+                .andExpect(jsonPath("$.detail").value("causa original"));
     }
 }

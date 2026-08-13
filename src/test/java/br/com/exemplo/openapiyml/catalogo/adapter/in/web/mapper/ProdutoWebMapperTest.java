@@ -10,10 +10,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ProdutoWebMapperTest {
 
+    private final ProdutoWebMapper mapper = new ProdutoWebMapperImpl();
+
     @Test
     void deveMapearParaResponse() {
         Produto produto = Produto.novo("SKU", "Nome", BigDecimal.TEN);
-        ProdutoResponse response = new ProdutoWebMapper().toResponse(produto);
+        ProdutoResponse response = mapper.toResponse(produto);
 
         assertThat(response.id()).isEqualTo(produto.getId());
         assertThat(response.sku()).isEqualTo("SKU");

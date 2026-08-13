@@ -1,7 +1,7 @@
 package br.com.exemplo.openapiyml.catalogo.adapter.out.persistence;
 
 import br.com.exemplo.openapiyml.catalogo.adapter.out.persistence.entity.ProdutoEntity;
-import br.com.exemplo.openapiyml.catalogo.adapter.out.persistence.mapper.ProdutoPersistenceMapper;
+import br.com.exemplo.openapiyml.catalogo.adapter.out.persistence.mapper.ProdutoPersistenceMapperImpl;
 import br.com.exemplo.openapiyml.catalogo.adapter.out.persistence.repository.ProdutoJpaRepository;
 import br.com.exemplo.openapiyml.catalogo.domain.model.Produto;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
-@Import({ProdutoPersistenceAdapter.class, ProdutoPersistenceMapper.class})
+@Import({ProdutoPersistenceAdapter.class, ProdutoPersistenceMapperImpl.class})
 class ProdutoPersistenceAdapterTest {
 
     @Autowired
@@ -53,7 +53,7 @@ class ProdutoPersistenceAdapterTest {
     @Test
     void entityDeveExporGetters() {
         Produto produto = Produto.novo("SKU-3", "Nome", BigDecimal.TEN);
-        ProdutoEntity entity = new ProdutoPersistenceMapper().toEntity(produto);
+        ProdutoEntity entity = new ProdutoPersistenceMapperImpl().toEntity(produto);
 
         assertThat(entity.getId()).isEqualTo(produto.getId());
         assertThat(entity.getSku()).isEqualTo("SKU-3");

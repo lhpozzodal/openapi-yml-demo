@@ -4,6 +4,7 @@ import br.com.exemplo.openapiyml.catalogo.adapter.out.persistence.mapper.Produto
 import br.com.exemplo.openapiyml.catalogo.adapter.out.persistence.repository.ProdutoJpaRepository;
 import br.com.exemplo.openapiyml.catalogo.domain.model.Produto;
 import br.com.exemplo.openapiyml.catalogo.domain.port.out.ProdutoRepositoryPort;
+import io.github.resilience4j.retry.annotation.Retry;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Component
+@Retry(name = "produtoPersistence")
 public class ProdutoPersistenceAdapter implements ProdutoRepositoryPort {
 
     private final ProdutoJpaRepository jpaRepository;

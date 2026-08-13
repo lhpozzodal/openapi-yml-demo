@@ -2,28 +2,12 @@ package br.com.exemplo.openapiyml.catalogo.adapter.out.persistence.mapper;
 
 import br.com.exemplo.openapiyml.catalogo.adapter.out.persistence.entity.ProdutoEntity;
 import br.com.exemplo.openapiyml.catalogo.domain.model.Produto;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
 
-@Component
-public class ProdutoPersistenceMapper {
+@Mapper(componentModel = "spring")
+public interface ProdutoPersistenceMapper {
 
-    public ProdutoEntity toEntity(Produto produto) {
-        return new ProdutoEntity(
-                produto.getId(),
-                produto.getSku(),
-                produto.getNome(),
-                produto.getPreco(),
-                produto.getCriadoEm()
-        );
-    }
+    ProdutoEntity toEntity(Produto produto);
 
-    public Produto toDomain(ProdutoEntity entity) {
-        return new Produto(
-                entity.getId(),
-                entity.getSku(),
-                entity.getNome(),
-                entity.getPreco(),
-                entity.getCriadoEm()
-        );
-    }
+    Produto toDomain(ProdutoEntity entity);
 }

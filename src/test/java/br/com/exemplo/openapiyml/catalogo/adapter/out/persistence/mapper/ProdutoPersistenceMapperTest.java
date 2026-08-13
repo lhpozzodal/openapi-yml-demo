@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ProdutoPersistenceMapperTest {
 
-    private final ProdutoPersistenceMapper mapper = new ProdutoPersistenceMapper();
+    private final ProdutoPersistenceMapper mapper = new ProdutoPersistenceMapperImpl();
 
     @Test
     void deveConverterIdaEVolta() {
